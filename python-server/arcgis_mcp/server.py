@@ -1,9 +1,9 @@
 from mcp.server.mcpserver import Context, MCPServer
 
-from . import prompts, resources, tools
+from . import __version__, prompts, resources, tools
 
 # Initialize MCP Server
-mcp = MCPServer("arcgis-mcp")
+mcp = MCPServer("arcgis-mcp", version=__version__)
 
 # =====================================================================
 # 0. IPC CORE AND PROJECT TOOLS
