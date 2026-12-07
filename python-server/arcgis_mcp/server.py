@@ -17,6 +17,12 @@ def health_check(ctx: Context = None) -> str:
 
 
 @mcp.tool()
+async def status(ctx: Context = None) -> str:
+    """Returns bridge reachability, active job progress, open project, maps, layers, and standalone tables without blocking on busy Pro main threads."""
+    return await tools.status(ctx)
+
+
+@mcp.tool()
 def get_capabilities(ctx: Context = None) -> str:
     """Lists available Add-in command capabilities."""
     return tools.get_capabilities(ctx)
@@ -367,18 +373,30 @@ def undo_last_edit(ctx: Context = None) -> str:
 
 
 @mcp.tool()
-def run_gp_tool(
+async def run_gp_tool(
     tool_name: str,
     parameters: list,
     add_outputs_to_map: bool = False,
     allow_delete: bool = False,
     ctx: Context = None,
 ) -> str:
-    """Executes any ArcGIS Pro geoprocessing tool by name with list of parameters.
+    """Executes any ArcGIS Pro geoprocessing tool by name with positional parameters, reporting live MCP progress and supporting cancellation via cancel_job.
     Example: tool_name="Buffer_analysis", parameters=["Roads", "Roads_Buffer", "100 Meters"]"""
-    return tools.run_gp_tool(
+    return await tools.run_gp_tool_async(
         tool_name, parameters, ctx, add_outputs_to_map, allow_delete
     )
+
+
+@mcp.tool()
+async def job_result(job_id: str, ctx: Context = None) -> str:
+    """Waits for a long-running geoprocessing job that returned early when ARCGIS_MCP_MAX_WAIT_S is configured, and returns its result."""
+    return await tools.job_result(job_id, ctx)
+
+
+@mcp.tool()
+async def cancel_job(job_id: str = "", ctx: Context = None) -> str:
+    """Cancels the currently running geoprocessing job in ArcGIS Pro. Leave job_id empty to cancel whichever job is active."""
+    return await tools.cancel_job(job_id, ctx)
 
 
 @mcp.tool()

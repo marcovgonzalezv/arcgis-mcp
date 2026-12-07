@@ -14,7 +14,8 @@ namespace ArcGisMcpAddin.Commands
             string toolName,
             string[] parameters,
             bool allowDelete,
-            bool addOutputsToMap)
+            bool addOutputsToMap,
+            string? jobId = null)
         {
             if (IsDestructiveTool(toolName) && !DeletionAllowed(allowDelete))
             {
@@ -22,12 +23,39 @@ namespace ArcGisMcpAddin.Commands
                     $"Blocked destructive geoprocessing tool '{toolName}'. Pass allow_delete=true or set ARCGIS_MCP_ALLOW_DELETE=true to allow it.");
             }
 
-            // ExecuteToolAsync is inherently asynchronous and manages its own threading.
-            // Do NOT wrap this call in QueuedTask.Run() to avoid blocking the MCT thread.
-            var valueArray = await GpParameterResolver.ResolveAsync(parameters);
-            var flags = addOutputsToMap ? GPExecuteToolFlags.AddOutputsToMap : GPExecuteToolFlags.None;
+            var job = JobManager.Begin(jobId, $"run_gp_tool:{toolName}");
+            IGPResult result;
+            try
+            {
+                // ExecuteToolAsync is inherently asynchronous and manages its own threading.
+                // Do NOT wrap this call in QueuedTask.Run() to avoid blocking the MCT thread.
+                var valueArray = await GpParameterResolver.ResolveAsync(parameters);
+                var flags = addOutputsToMap ? GPExecuteToolFlags.AddOutputsToMap : GPExecuteToolFlags.None;
 
-            IGPResult result = await Geoprocessing.ExecuteToolAsync(toolName, valueArray, null, null, null, flags);
+                result = await Geoprocessing.ExecuteToolAsync(
+                    toolName,
+                    valueArray,
+                    null,
+                    job.Cts.Token,
+                    job.OnGpEvent,
+                    flags);
+            }
+            catch (OperationCanceledException)
+            {
+                return new
+                {
+                    tool_name = toolName,
+                    job_id = job.Id,
+                    success = false,
+                    cancelled = true,
+                    messages = new List<string>(),
+                    outputs = new List<string>()
+                };
+            }
+            finally
+            {
+                JobManager.End(job);
+            }
 
             var messages = new List<string>();
             if (result.Messages != null)
@@ -36,6 +64,19 @@ namespace ArcGisMcpAddin.Commands
                 {
                     messages.Add($"[{msg.Type}] {msg.Text}");
                 }
+            }
+
+            if (result.IsCanceled)
+            {
+                return new
+                {
+                    tool_name = toolName,
+                    job_id = job.Id,
+                    success = false,
+                    cancelled = true,
+                    messages,
+                    outputs = new List<string>()
+                };
             }
 
             if (result.IsFailed)
@@ -49,7 +90,9 @@ namespace ArcGisMcpAddin.Commands
             return new
             {
                 tool_name = toolName,
+                job_id = job.Id,
                 success = true,
+                cancelled = false,
                 messages = messages,
                 outputs = outputs,
                 return_value = result.ReturnValue,

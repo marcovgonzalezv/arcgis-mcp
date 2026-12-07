@@ -61,6 +61,7 @@ namespace ArcGisMcpAddin.Commands
             "apply_raster_colorizer",
             "apply_symbology_from_layer",
             "apply_unique_value_symbology",
+            "cancel_job",
             "check_license",
             "clear_selection",
             "count_features",
@@ -92,6 +93,7 @@ namespace ArcGisMcpAddin.Commands
             "get_selected_features",
             "health_check",
             "insert_features",
+            "job_status",
             "label_layer",
             "list_bookmarks",
             "list_domains",
@@ -118,6 +120,7 @@ namespace ArcGisMcpAddin.Commands
             "set_layer_transparency",
             "set_map_extent",
             "stage_service_definition",
+            "status",
             "toggle_layer_visibility",
             "undo_last_edit",
             "update_attributes",
@@ -131,11 +134,13 @@ namespace ArcGisMcpAddin.Commands
     public static class ToolNames
     {
         public static readonly IReadOnlyList<string> All = CommandNames.All
-            .Where(command => !command.Equals("ping", StringComparison.OrdinalIgnoreCase))
+            .Where(command => !command.Equals("ping", StringComparison.OrdinalIgnoreCase)
+                && !command.Equals("job_status", StringComparison.OrdinalIgnoreCase))
             .Concat(new[]
             {
                 // Python-only wrappers (delegate to run_gp_tool or to another
                 // Add-In command). These are not Add-In commands themselves.
+                "job_result",
                 "buffer_analysis",
                 "clip_analysis",
                 "connect_portal",

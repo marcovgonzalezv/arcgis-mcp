@@ -33,7 +33,7 @@ from .conversion_tools import (
     raster_to_polygon,
     table_to_excel,
 )
-from .core_tools import get_capabilities, health_check
+from .core_tools import get_capabilities, health_check, status
 
 # Bulk data access, topology, and bookmarks wrappers
 from .data_access_tools import (
@@ -112,8 +112,11 @@ from .geometry_tools import (
 )
 from .geoprocessing_tools import (
     buffer_analysis,
+    cancel_job,
     clip_analysis,
+    job_result,
     run_gp_tool,
+    run_gp_tool_async,
     spatial_join,
 )
 from .layer_io_tools import (
@@ -241,6 +244,7 @@ __all__ = [
     "cad_to_geodatabase",
     # Data management
     "calculate_field",
+    "cancel_job",
     "check_geometry",
     "clear_selection",
     "clip_analysis",
@@ -323,6 +327,7 @@ __all__ = [
     # Data access, topology, and bookmarks
     "insert_features",
     "intersect",
+    "job_result",
     "json_to_features",
     "kernel_density",
     "kml_to_layer",
@@ -366,6 +371,7 @@ __all__ = [
     "replace_web_layer",
     "reverse_geocode",
     "run_gp_tool",
+    "run_gp_tool_async",
     "save_layer_file",
     "save_project",
     "save_project_as",
@@ -386,6 +392,7 @@ __all__ = [
     "spatial_join",
     "split",
     "stage_service_definition",
+    "status",
     "summary_statistics",
     "table_select",
     "table_to_excel",

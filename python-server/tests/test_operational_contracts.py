@@ -38,7 +38,7 @@ class OperationalContractsTest(unittest.TestCase):
         resources = []
         prompts = []
         for node in tree.body:
-            if not isinstance(node, ast.FunctionDef):
+            if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 continue
             decorators = [ast.unparse(item) for item in node.decorator_list]
             if any(item.startswith("mcp.tool") for item in decorators):
@@ -48,9 +48,12 @@ class OperationalContractsTest(unittest.TestCase):
             if any(item.startswith("mcp.prompt") for item in decorators):
                 prompts.append(node.name)
 
-        self.assertEqual(167, len(tools))
+        self.assertEqual(170, len(tools))
         self.assertEqual(2, len(resources))
         self.assertEqual(2, len(prompts))
+        self.assertIn("status", tools)
+        self.assertIn("cancel_job", tools)
+        self.assertIn("job_result", tools)
         self.assertIn("spatial_join", tools)
         self.assertIn("query_layer", tools)
         self.assertIn("export_all_layouts", tools)
@@ -89,11 +92,15 @@ class OperationalContractsTest(unittest.TestCase):
         addin_commands = set(re.findall(r'"([a-z0-9_]+)"', command_block.group("body")))
         python_wrappers = set(re.findall(r'"([a-z0-9_]+)"', tool_block.group("body")))
         handler_cases = set(re.findall(r'case "([a-z0-9_]+)":', handler))
-        public_tools = (addin_commands - {"ping"}) | python_wrappers
+        public_tools = (addin_commands - {"ping", "job_status"}) | python_wrappers
 
-        self.assertEqual(71, len(addin_commands))
+        self.assertEqual(74, len(addin_commands))
         self.assertEqual(addin_commands, handler_cases)
         self.assertIn("ping", addin_commands)
+        self.assertIn("job_status", addin_commands)
+        self.assertIn("status", addin_commands)
+        self.assertIn("cancel_job", addin_commands)
+        self.assertIn("job_result", python_wrappers)
         self.assertIn("spatial_join", python_wrappers)
         self.assertNotIn("spatial_join", addin_commands)
         self.assertIn("stage_service_definition", addin_commands)
@@ -102,7 +109,7 @@ class OperationalContractsTest(unittest.TestCase):
         self.assertIn("check_license", addin_commands)
         self.assertIn("insert_features", addin_commands)
         self.assertIn("set_camera_3d", addin_commands)
-        self.assertEqual(167, len(public_tools))
+        self.assertEqual(170, len(public_tools))
 
     def test_public_files_do_not_contain_local_paths_or_ai_branding(self):
         blocked_terms = [
@@ -176,8 +183,8 @@ class OperationalContractsTest(unittest.TestCase):
 
         self.assertNotIn("66 tools", docs)
         self.assertNotIn("55 commands", docs)
-        self.assertIn("167 MCP tools", docs)
-        self.assertIn("71 Add-In commands", docs)
+        self.assertIn("170 MCP tools", docs)
+        self.assertIn("74 Add-In commands", docs)
 
     def test_destructive_geoprocessing_requires_explicit_opt_in(self):
         with self.assertRaises(safety.DestructiveOperationBlocked):
@@ -300,6 +307,7 @@ class OperationalContractsTest(unittest.TestCase):
 
         self.assertNotIn("pipeStream.Length", source)
         self.assertIn("ReadExactlyAsync", source)
+        self.assertIn("MaxAllowedServerInstances", source)
 
     def test_addin_does_not_use_silent_catches(self):
         offenders = []

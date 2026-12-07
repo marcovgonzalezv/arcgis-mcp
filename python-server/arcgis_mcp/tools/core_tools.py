@@ -1,5 +1,8 @@
+import json
+
 from mcp.server.mcpserver import Context
 
+from .. import jobs
 from ..pipe_client import ArcGisPipeClient
 
 client = ArcGisPipeClient()
@@ -52,3 +55,34 @@ def get_capabilities(ctx: Context = None) -> str:
         )
         lines.extend(f"- {command}" for command in addin_commands)
     return "\n".join(lines)
+
+
+async def status(ctx: Context = None) -> str:
+    """
+    Returns bridge reachability, active job state, open project, maps, layers,
+    and standalone tables without blocking if ArcGIS Pro's main thread is busy.
+    """
+    resp = await jobs.send("status", timeout_ms=3000, retries=1)
+    if resp.get("success"):
+        return json.dumps(resp.get("data"), indent=2, default=str)
+    if resp.get("error_code") == "IPC_UNAVAILABLE":
+        return json.dumps(
+            {
+                "ok": False,
+                "error_code": "PRO_NOT_RUNNING",
+                "error": (
+                    "ArcGIS Pro is not running, or the ArcGIS MCP Add-In is not "
+                    "loaded. Open ArcGIS Pro with a project and try again."
+                ),
+                "detail": resp.get("message"),
+            },
+            indent=2,
+        )
+    return json.dumps(
+        {
+            "ok": False,
+            "error_code": resp.get("error_code") or "UNKNOWN",
+            "error": resp.get("message") or resp.get("error"),
+        },
+        indent=2,
+    )

@@ -2,7 +2,7 @@
 
 `arcgis-mcp` integrates ArcGIS Pro 3.7 and 3.8 with Model Context Protocol (MCP) compatible clients. The project combines an ArcGIS Pro Add-In written in C#, which runs inside ArcGIS Pro, with a Python MCP server built on `MCPServer` (mcp 2.x) that exposes ArcGIS Pro operations as MCP tools through a local Windows Named Pipe.
 
-The MCP includes 167 MCP tools, 71 Add-In commands, 2 MCP resources, and 2 prompt templates.
+The MCP includes 170 MCP tools, 74 Add-In commands, 2 MCP resources, and 2 prompt templates.
 
 ---
 
@@ -10,7 +10,7 @@ The MCP includes 167 MCP tools, 71 Add-In commands, 2 MCP resources, and 2 promp
 
 - **ArcGIS Pro Add-In**: a C# add-in loaded by ArcGIS Pro. It invokes the ArcGIS Pro SDK inside the ArcGIS Pro process and exposes commands through `\\.\pipe\ArcGisMcpBridge`.
 - **Python MCP server**: an MCP server (mcp 2.x, `MCPServer`) that registers the public tools, resources, and prompts. It communicates with the Add-In through the local Named Pipe client.
-- **IPC layer**: local transport over a Named Pipe with length-prefixed JSON messages, structured responses, timeouts, retries, and explicit error metadata.
+- **IPC layer**: local transport over a concurrent Named Pipe with length-prefixed JSON messages, structured responses, safe pre-write retries, live geoprocessing progress heartbeats, cancellation, and explicit error metadata.
 - **Validation suite**: Python tests, linting, formatting, Add-In compilation, Git whitespace checks, and generated artifact scanning.
 
 The server exposes operations for projects, maps, layers, selections, symbology, layouts, geodatabases, portal metadata, feature services, and geoprocessing.
@@ -88,13 +88,15 @@ The Add-In starts the local pipe server when ArcGIS Pro loads the module. Comman
 Key Add-In files:
 
 - `arcgis-addin/ArcGisMcpAddin/Module1.cs`: starts and stops the pipe server.
-- `arcgis-addin/ArcGisMcpAddin/PipeServer.cs`: manages local connections and message framing.
+- `arcgis-addin/ArcGisMcpAddin/PipeServer.cs`: manages concurrent local Named Pipe connections and message framing.
+- `arcgis-addin/ArcGisMcpAddin/Jobs.cs`: tracks active geoprocessing job progress and cancellation tokens.
 - `arcgis-addin/ArcGisMcpAddin/CommandHandler.cs`: routes JSON commands to the implementation modules.
-- `arcgis-addin/ArcGisMcpAddin/Commands/`: contains command groups for project, map, data, layouts, symbology, editing, geodatabase, portal, and geoprocessing.
+- `arcgis-addin/ArcGisMcpAddin/Commands/`: contains command groups for project, map, data, layouts, symbology, editing, geodatabase, portal, status, and geoprocessing.
 - `arcgis-addin/ArcGisMcpAddin/Commands/CoreCommands.cs`: reports the Add-In version, MCP version, command names, and tool capabilities.
+- `arcgis-addin/ArcGisMcpAddin/Commands/StatusCommands.cs`: provides non-blocking project, map, layer, and running-job status inspection.
 - `arcgis-addin/ArcGisMcpAddin/Commands/GpParameterResolver.cs`: resolves active-map layer and standalone table names to map member references for ArcGIS Pro 3.8 geoprocessing compatibility.
 
-Internal Add-In commands include `health_check`, `get_capabilities`, `list_maps`, `list_layers`, `save_project`, `publish_web_layer`, `stage_service_definition`, `create_map_series`, and `ping`. The `ping` command is internal IPC infrastructure and is not exposed as a public MCP tool.
+Internal Add-In commands include `status`, `health_check`, `get_capabilities`, `cancel_job`, `list_maps`, `list_layers`, `save_project`, `publish_web_layer`, `stage_service_definition`, `create_map_series`, `job_status`, and `ping`. The `ping` and `job_status` commands are internal IPC infrastructure and are not exposed as public MCP tools.
 
 ---
 
@@ -105,7 +107,8 @@ The Python server registers the public MCP interface and delegates operations to
 Key server files:
 
 - `python-server/arcgis_mcp/server.py`: `MCPServer` entry point and public registration of tools, resources, and prompts.
-- `python-server/arcgis_mcp/pipe_client.py`: Windows Named Pipe client.
+- `python-server/arcgis_mcp/pipe_client.py`: Windows Named Pipe client with pre-write retry safety.
+- `python-server/arcgis_mcp/jobs.py`: async geoprocessing job coordinator with MCP progress heartbeats, cancellation, and `ARCGIS_MCP_MAX_WAIT_S` polling via `job_result`.
 - `python-server/arcgis_mcp/tools/`: MCP tool wrappers grouped by functional area.
 - `python-server/arcgis_mcp/resources/`: MCP resources with ArcPy and Add-In SDK references.
 - `python-server/arcgis_mcp/prompts/`: MCP templates for ArcPy and Add-In development.

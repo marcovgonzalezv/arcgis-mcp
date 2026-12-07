@@ -1,9 +1,46 @@
+import json
+
 from mcp.server.mcpserver import Context
 
+from .. import jobs
 from ..pipe_client import ArcGisPipeClient
 from .safety import DestructiveOperationBlocked, guard_destructive_tool
 
 client = ArcGisPipeClient()
+
+
+def _format_gp_response(tool_name: str, resp: dict) -> str:
+    if resp.get("running"):
+        data = resp.get("data") or {}
+        job_id = data.get("job_id", "unknown")
+        details = json.dumps(data, indent=2, default=str)
+        return (
+            f"Geoprocessing tool '{tool_name}' is still running (job_id: {job_id}).\n"
+            f"{details}"
+        )
+
+    if resp.get("success"):
+        data = resp.get("data") or {}
+        messages = data.get("messages", [])
+        outputs = data.get("outputs", [])
+        msg_str = (
+            "\n".join(messages) if messages else "Execution completed without messages."
+        )
+        if data.get("cancelled"):
+            job_id = data.get("job_id", "")
+            suffix = f" (job_id: {job_id})" if job_id else ""
+            return (
+                f"Geoprocessing tool '{tool_name}' was cancelled{suffix}.\n"
+                f"Messages:\n{msg_str}"
+            )
+        output_str = f"\nOutputs:\n{outputs}" if outputs else ""
+        return (
+            f"Geoprocessing tool '{tool_name}' executed successfully.\n"
+            f"Messages:\n{msg_str}{output_str}"
+        )
+
+    error = resp.get("message") or resp.get("error")
+    return f"Error executing geoprocessing tool '{tool_name}': {error}"
 
 
 def run_gp_tool(
@@ -36,21 +73,76 @@ def run_gp_tool(
         },
         timeout_ms=120000,
     )
+    return _format_gp_response(tool_name, resp)
+
+
+async def run_gp_tool_async(
+    tool_name: str,
+    parameters: list,
+    ctx: Context = None,
+    add_outputs_to_map: bool = False,
+    allow_delete: bool = False,
+) -> str:
+    """
+    Executes an ArcGIS Pro geoprocessing tool asynchronously with live MCP
+    progress heartbeats and real cancellation support.
+    """
+    try:
+        guard_destructive_tool(tool_name, allow_delete)
+    except DestructiveOperationBlocked as exc:
+        return str(exc)
+
+    resp = await jobs.run_job(
+        "run_gp_tool",
+        {
+            "tool_name": tool_name,
+            "parameters": [
+                ";".join(str(item) for item in p) if isinstance(p, list) else str(p)
+                for p in parameters
+            ],
+            "add_outputs_to_map": add_outputs_to_map,
+            "allow_delete": allow_delete,
+        },
+        ctx,
+    )
+    return _format_gp_response(tool_name, resp)
+
+
+async def job_result(job_id: str, ctx: Context = None) -> str:
+    """
+    Waits for an in-flight geoprocessing job that previously returned as still
+    running when ARCGIS_MCP_MAX_WAIT_S is configured.
+    """
+    meta = jobs.job_meta(job_id)
+    tool_name = (meta or {}).get("params", {}).get("tool_name") or "geoprocessing job"
+    resp = await jobs.wait(job_id, ctx)
+    if resp.get("error_code") == "UNKNOWN_JOB":
+        return json.dumps(
+            {
+                "ok": False,
+                "error_code": "UNKNOWN_JOB",
+                "error": resp.get("message"),
+            },
+            indent=2,
+        )
+    return _format_gp_response(tool_name, resp)
+
+
+async def cancel_job(job_id: str = "", ctx: Context = None) -> str:
+    """
+    Requests cancellation of the currently running geoprocessing job in ArcGIS Pro.
+    """
+    resp = await jobs.cancel(job_id or None)
     if resp.get("success"):
-        data = resp.get("data", {})
-        messages = data.get("messages", [])
-        outputs = data.get("outputs", [])
-        msg_str = (
-            "\n".join(messages) if messages else "Execution completed without messages."
-        )
-        output_str = f"\nOutputs:\n{outputs}" if outputs else ""
-        return (
-            f"Geoprocessing tool '{tool_name}' executed successfully.\n"
-            f"Messages:\n{msg_str}{output_str}"
-        )
-    else:
-        error = resp.get("message") or resp.get("error")
-        return f"Error executing geoprocessing tool '{tool_name}': {error}"
+        return json.dumps(resp.get("data"), indent=2, default=str)
+    return json.dumps(
+        {
+            "ok": False,
+            "error_code": resp.get("error_code") or "UNKNOWN",
+            "error": resp.get("message") or resp.get("error"),
+        },
+        indent=2,
+    )
 
 
 def buffer_analysis(
