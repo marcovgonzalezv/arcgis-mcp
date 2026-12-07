@@ -15,7 +15,7 @@ namespace ArcGisMcpAddin.Commands
             EnsureDirectory(outputPath);
             var result = await ExecuteGpAsync(
                 "SaveToLayerFile_management",
-                Geoprocessing.MakeValueArray(layerName, outputPath, "ABSOLUTE")
+                await GpParameterResolver.ResolveAsync(layerName, outputPath, "ABSOLUTE")
             );
             return new { success = true, layer_name = layerName, output_path = outputPath, messages = result };
         }
@@ -39,8 +39,8 @@ namespace ArcGisMcpAddin.Commands
         {
             EnsureDirectory(outputPath);
             var valueArray = string.IsNullOrWhiteSpace(whereClause)
-                ? Geoprocessing.MakeValueArray(layerName, outputPath)
-                : Geoprocessing.MakeValueArray(layerName, outputPath, whereClause);
+                ? await GpParameterResolver.ResolveAsync(layerName, outputPath)
+                : await GpParameterResolver.ResolveAsync(layerName, outputPath, whereClause);
             var result = await ExecuteGpAsync("ExportFeatures_conversion", valueArray);
             return new { success = true, layer_name = layerName, output_path = outputPath, messages = result };
         }

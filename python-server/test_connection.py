@@ -24,7 +24,7 @@ def test_connection():
         print("CONNECTION TIMEOUT:")
         print(exc)
         print("\nTroubleshooting steps:")
-        print("1. Verify ArcGIS Pro 3.7 is open and running.")
+        print("1. Verify ArcGIS Pro 3.7 or 3.8 is open and running.")
         print("2. Verify that the C# Add-In was compiled successfully.")
         print("3. Verify that ArcGisMcpAddin.esriAddinX is installed in:")
         print("   %USERPROFILE%\\Documents\\ArcGIS\\AddIns\\ArcGISPro\\")

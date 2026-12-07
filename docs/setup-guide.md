@@ -1,10 +1,10 @@
 # Installation and configuration guide
 
-This guide describes how to compile, install, configure, and test `arcgis-mcp` with ArcGIS Pro 3.7.
+This guide describes how to compile, install, configure, and test `arcgis-mcp` with ArcGIS Pro 3.7 or 3.8.
 
 ## Requirements
 
-1. ArcGIS Pro 3.7 installed with an active license.
+1. ArcGIS Pro 3.7 or 3.8 installed with an active license.
 2. .NET 10 SDK.
 3. Python 3.10 or higher.
 4. Packages from `python-server/requirements.txt`.
@@ -40,7 +40,7 @@ The editable install (`pip install -e .`) registers the `arcgis-mcp-server` cons
 
 ## Verify the Add-In
 
-1. Open ArcGIS Pro 3.7.
+1. Open ArcGIS Pro 3.7 or 3.8.
 2. Open or create a project with at least one map.
 3. Go to `Settings > Add-In Manager`.
 4. Verify that `ArcGIS Pro MCP Server Bridge` is listed.

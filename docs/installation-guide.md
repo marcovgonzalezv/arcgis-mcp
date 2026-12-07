@@ -21,13 +21,13 @@ If you downloaded the release artifacts (`ArcGisMcpAddin.esriAddinX`, the `arcgi
 
 `setup.ps1` locates Python (ArcGIS Pro, system, or Conda), creates an isolated virtual environment, installs the wheel, registers the Add-In in ArcGIS Pro, and prints the ready-to-paste MCP client configuration. No build toolchain required.
 
-After it finishes: open ArcGIS Pro 3.7, confirm the **ArcGIS MCP** tab, and restart your MCP client. The tracks below are only needed when building from source.
+After it finishes: open ArcGIS Pro 3.7 or 3.8, confirm the **ArcGIS MCP** tab, and restart your MCP client. The tracks below are only needed when building from source.
 
 ---
 
 ## What this project does
 
-`arcgis-mcp` connects ArcGIS Pro 3.7 with a Model Context Protocol (MCP) compatible client. An MCP client is a program that can invoke ArcGIS Pro tools (open maps, count features, export layouts, run geoprocessing, and so on) through a secure local bridge.
+`arcgis-mcp` connects ArcGIS Pro 3.7 or 3.8 with a Model Context Protocol (MCP) compatible client. An MCP client is a program that can invoke ArcGIS Pro tools (open maps, count features, export layouts, run geoprocessing, and so on) through a secure local bridge.
 
 The system has three components:
 
@@ -44,7 +44,7 @@ Before starting, you need the following installed on Windows:
 | Requirement | Version | How to verify |
 |---|---|---|
 | Windows 10 or 11 (64-bit) | - | Settings > System > About |
-| ArcGIS Pro | 3.7 | Help > About ArcGIS Pro |
+| ArcGIS Pro | 3.7 or 3.8 | Help > About ArcGIS Pro |
 | .NET SDK | 10 | `dotnet --version` in PowerShell |
 | Python | 3.10 or higher | `python --version` in PowerShell |
 | Git (optional, to clone) | any | `git --version` |
@@ -216,7 +216,7 @@ Then close and reopen ArcGIS Pro so it loads the new DLL.
 
 ### Step B7. Verify the Add-In load
 
-1. Open ArcGIS Pro 3.7.
+1. Open ArcGIS Pro 3.7 or 3.8.
 2. Open a project with a map.
 3. Go to **Settings > Add-In Manager** and confirm that **ArcGIS Pro MCP Server Bridge** is listed.
 4. Open the map view and locate the **ArcGIS MCP** tab on the ribbon.
@@ -301,7 +301,7 @@ The .NET 10 SDK is missing. Download and install it from the official .NET site.
 
 ### Add-In compilation error
 
-- Confirm that ArcGIS Pro 3.7 is installed at `C:\Program Files\ArcGIS\Pro`.
+- Confirm that ArcGIS Pro 3.7 or 3.8 is installed at `C:\Program Files\ArcGIS\Pro`.
 - Verify that the DLLs exist in `C:\Program Files\ArcGIS\Pro\bin` and that the `Esri.ProApp.SDK.Desktop.targets` file is present.
 - Run `dotnet build` from the `arcgis-addin` folder and review the error messages.
 

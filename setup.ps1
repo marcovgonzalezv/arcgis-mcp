@@ -206,7 +206,7 @@ $config = @{
 Write-Host $config -ForegroundColor White
 Write-Host ""
 Write-Host "Next steps:" -ForegroundColor Yellow
-Write-Host "  1. Open ArcGIS Pro 3.7 and load a project with a map." -ForegroundColor Gray
+Write-Host "  1. Open ArcGIS Pro 3.7 or 3.8 and load a project with a map." -ForegroundColor Gray
 Write-Host "  2. Confirm the 'ArcGIS MCP' tab is visible on the ribbon." -ForegroundColor Gray
 Write-Host "  3. Restart your MCP client so it picks up the configuration." -ForegroundColor Gray
 Write-Host "  4. Use 'Show MCP Status' in ArcGIS Pro to verify the bridge." -ForegroundColor Gray

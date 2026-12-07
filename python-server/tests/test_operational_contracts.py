@@ -360,11 +360,42 @@ class OperationalContractsTest(unittest.TestCase):
         ).read_text(encoding="utf-8")
 
         addin_version = re.search(r'AddinVersion = "([^"]+)"', core)
+        mcp_version = re.search(r'McpVersion = "([^"]+)"', core)
         manifest_version = re.search(r'version="([^"]+)"', daml)
+        init_source = (PYTHON_SERVER / "arcgis_mcp" / "__init__.py").read_text(
+            encoding="utf-8"
+        )
+        pyproject_source = (PYTHON_SERVER / "pyproject.toml").read_text(
+            encoding="utf-8"
+        )
+        pkg_version = re.search(r'__version__ = "([^"]+)"', init_source)
+        toml_version = re.search(
+            r'^version = "([^"]+)"', pyproject_source, re.MULTILINE
+        )
 
         self.assertIsNotNone(addin_version)
+        self.assertIsNotNone(mcp_version)
         self.assertIsNotNone(manifest_version)
+        self.assertIsNotNone(pkg_version)
+        self.assertIsNotNone(toml_version)
         self.assertEqual(addin_version.group(1), manifest_version.group(1))
+        self.assertEqual(addin_version.group(1), mcp_version.group(1))
+        self.assertEqual(addin_version.group(1), pkg_version.group(1))
+        self.assertEqual(addin_version.group(1), toml_version.group(1))
+
+    def test_addin_resolves_map_layer_parameters_for_pro_38_geoprocessing(self):
+        commands_dir = PROJECT_ROOT / "arcgis-addin" / "ArcGisMcpAddin" / "Commands"
+        resolver = (commands_dir / "GpParameterResolver.cs").read_text(encoding="utf-8")
+        gp_cmds = (commands_dir / "GeoprocessingCommands.cs").read_text(
+            encoding="utf-8"
+        )
+        layer_io = (commands_dir / "LayerIoCommands.cs").read_text(encoding="utf-8")
+        symbology = (commands_dir / "SymbologyCommands.cs").read_text(encoding="utf-8")
+
+        self.assertIn("GetStandaloneTablesAsFlattenedList", resolver)
+        self.assertIn("GpParameterResolver.ResolveAsync(parameters)", gp_cmds)
+        self.assertEqual(3, layer_io.count("GpParameterResolver.ResolveAsync("))
+        self.assertEqual(2, symbology.count("GpParameterResolver.ResolveAsync("))
 
     def test_installer_uses_runtime_specific_build_output(self):
         source = (PROJECT_ROOT / "install_addin.ps1").read_text(encoding="utf-8")

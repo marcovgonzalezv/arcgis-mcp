@@ -13,7 +13,7 @@
 
 ## ArcGIS Pro validation
 
-- [ ] Add-In installed in ArcGIS Pro 3.7
+- [ ] Add-In installed in ArcGIS Pro 3.7 or 3.8
 - [ ] `python test_connection.py`
 - [ ] `health_check`
 - [ ] `get_capabilities`

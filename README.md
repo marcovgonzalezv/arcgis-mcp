@@ -1,6 +1,6 @@
 # arcgis-mcp - MCP Server with Add-In for ArcGIS Pro
 
-`arcgis-mcp` integrates ArcGIS Pro 3.7 with Model Context Protocol (MCP) compatible clients. The project combines an ArcGIS Pro Add-In written in C#, which runs inside ArcGIS Pro, with a Python MCP server built on `MCPServer` (mcp 2.x) that exposes ArcGIS Pro operations as MCP tools through a local Windows Named Pipe.
+`arcgis-mcp` integrates ArcGIS Pro 3.7 and 3.8 with Model Context Protocol (MCP) compatible clients. The project combines an ArcGIS Pro Add-In written in C#, which runs inside ArcGIS Pro, with a Python MCP server built on `MCPServer` (mcp 2.x) that exposes ArcGIS Pro operations as MCP tools through a local Windows Named Pipe.
 
 The MCP includes 167 MCP tools, 71 Add-In commands, 2 MCP resources, and 2 prompt templates.
 
@@ -20,7 +20,7 @@ The server exposes operations for projects, maps, layers, selections, symbology,
 ## Requirements
 
 - Windows.
-- ArcGIS Pro 3.7 (also tested and working with ArcGIS Pro 3.8.1).
+- ArcGIS Pro 3.7 or 3.8 (tested with 3.7 and 3.8.1).
 - ArcGIS Pro SDK for .NET with the local ArcGIS Pro SDK assemblies installed.
 - .NET 10 SDK.
 - Python 3.10 or higher.
@@ -85,6 +85,7 @@ Key Add-In files:
 - `arcgis-addin/ArcGisMcpAddin/CommandHandler.cs`: routes JSON commands to the implementation modules.
 - `arcgis-addin/ArcGisMcpAddin/Commands/`: contains command groups for project, map, data, layouts, symbology, editing, geodatabase, portal, and geoprocessing.
 - `arcgis-addin/ArcGisMcpAddin/Commands/CoreCommands.cs`: reports the Add-In version, MCP version, command names, and tool capabilities.
+- `arcgis-addin/ArcGisMcpAddin/Commands/GpParameterResolver.cs`: resolves active-map layer and standalone table names to map member references for ArcGIS Pro 3.8 geoprocessing compatibility.
 
 Internal Add-In commands include `health_check`, `get_capabilities`, `list_maps`, `list_layers`, `save_project`, `publish_web_layer`, `stage_service_definition`, `create_map_series`, and `ping`. The `ping` command is internal IPC infrastructure and is not exposed as a public MCP tool.
 
@@ -190,7 +191,7 @@ This compiles the `.esriAddinX`, builds the wheel, and writes SHA256 checksums i
 
 ## Running with ArcGIS Pro
 
-1. Open ArcGIS Pro 3.7.
+1. Open ArcGIS Pro 3.7 or 3.8.
 2. Open or create a project.
 3. Confirm that `ArcGIS Pro MCP Server Bridge` appears in the Add-In Manager.
 4. Open a map view.

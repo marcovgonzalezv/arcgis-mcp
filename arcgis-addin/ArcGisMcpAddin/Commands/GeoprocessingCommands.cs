@@ -24,7 +24,7 @@ namespace ArcGisMcpAddin.Commands
 
             // ExecuteToolAsync is inherently asynchronous and manages its own threading.
             // Do NOT wrap this call in QueuedTask.Run() to avoid blocking the MCT thread.
-            var valueArray = Geoprocessing.MakeValueArray(parameters);
+            var valueArray = await GpParameterResolver.ResolveAsync(parameters);
             var flags = addOutputsToMap ? GPExecuteToolFlags.AddOutputsToMap : GPExecuteToolFlags.None;
 
             IGPResult result = await Geoprocessing.ExecuteToolAsync(toolName, valueArray, null, null, null, flags);

@@ -104,7 +104,7 @@ namespace ArcGisMcpAddin.Commands
 
         public static async Task<object> ApplySymbologyFromLayerAsync(string targetLayer, string symbologyLayer)
         {
-            var valueArray = Geoprocessing.MakeValueArray(targetLayer, symbologyLayer);
+            var valueArray = await GpParameterResolver.ResolveAsync(targetLayer, symbologyLayer);
             IGPResult result = await Geoprocessing.ExecuteToolAsync(
                 "ApplySymbologyFromLayer_management",
                 valueArray,
@@ -226,7 +226,7 @@ namespace ArcGisMcpAddin.Commands
                 throw new ArgumentException("Parameter 'symbology_layer' is required. Raster colorizers are applied from an existing raster layer or .lyrx file.");
             }
 
-            var valueArray = Geoprocessing.MakeValueArray(rasterLayer, symbologyLayer);
+            var valueArray = await GpParameterResolver.ResolveAsync(rasterLayer, symbologyLayer);
             IGPResult result = await Geoprocessing.ExecuteToolAsync(
                 "ApplySymbologyFromLayer_management",
                 valueArray,

@@ -11,8 +11,8 @@ namespace ArcGisMcpAddin.Commands
 {
     public static class CoreCommands
     {
-        public const string AddinVersion = "0.6.0";
-        public const string McpVersion = "0.6.0";
+        public const string AddinVersion = "0.7.0";
+        public const string McpVersion = "0.7.0";
 
         public static Task<object> HealthCheckAsync()
         {
