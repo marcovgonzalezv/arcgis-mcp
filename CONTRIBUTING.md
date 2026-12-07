@@ -44,7 +44,7 @@ python test_connection.py
 - Place tool implementation in the matching `python-server/arcgis_mcp/tools/` module.
 - Add Add-In commands to `CommandNames.All` only when C# handles the command.
 - Add Python-only wrappers to `ToolNames.All` when they call existing Add-In commands.
-- Keep `ping` as an internal Add-In command, not a public MCP tool.
+- Keep `ping` and `job_status` as internal Add-In commands, not public MCP tools.
 - Keep `spatial_join` as a single public MCP tool.
 
 Update `python-server/tests/test_operational_contracts.py` when the public tool

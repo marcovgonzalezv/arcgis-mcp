@@ -31,7 +31,7 @@ The server exposes operations for projects, maps, layers, selections, symbology,
 
 | Release | Prebuilt Add-In target | Notes |
 | --- | --- | --- |
-| `v0.7.0` | ArcGIS Pro 3.8.x | `mcp 2.x` (`MCPServer`) + active-map layer resolution (`GpParameterResolver`). Compatible with 3.7 when built from source. |
+| `v0.7.0` | ArcGIS Pro 3.8.x | `mcp 2.x` (`MCPServer`), active-map layer resolution (`GpParameterResolver`), concurrent Named Pipe IPC, live GP progress/cancellation (`cancel_job`, `job_result`), and non-blocking `status`. Compatible with 3.7 when built from source (set `desktopVersion="3.7"` in `Config.daml`). |
 | `v0.6.0` | ArcGIS Pro 3.7 | Prebuilt binary compiled against ArcGIS Pro 3.7. |
 
 ---
@@ -46,6 +46,7 @@ arcgis-mcp/
 |     +- Config.daml
 |     +- Module1.cs
 |     +- PipeServer.cs
+|     +- Jobs.cs
 |     +- CommandHandler.cs
 |     +- Commands/
 |     +- Images/
@@ -56,6 +57,7 @@ arcgis-mcp/
 |  |  +- __main__.py
 |  |  +- server.py
 |  |  +- pipe_client.py
+|  |  +- jobs.py
 |  |  +- tools/
 |  |  +- resources/
 |  |  +- prompts/
