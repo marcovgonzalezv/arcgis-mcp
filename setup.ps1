@@ -170,11 +170,18 @@ if (-not $SkipAddIn) {
 
     if ($AddInPath -and (Test-Path $AddInPath)) {
         $addinsFolder = Join-Path ([Environment]::GetFolderPath("MyDocuments")) "ArcGIS\AddIns\ArcGISPro"
+        $fallbackFolder = Join-Path $env:USERPROFILE "Documents\ArcGIS\AddIns\ArcGISPro"
         $targetPkg = Join-Path $addinsFolder "ArcGisMcpAddin.esriAddinX"
         Write-Step "Installing Add-In: $AddInPath"
         New-Item -ItemType Directory -Path $addinsFolder -Force | Out-Null
         Copy-Item -LiteralPath $AddInPath -Destination $targetPkg -Force
         Write-Ok "Add-In copied to: $targetPkg"
+        if ($fallbackFolder -ne $addinsFolder) {
+            New-Item -ItemType Directory -Path $fallbackFolder -Force | Out-Null
+            $fallbackPkg = Join-Path $fallbackFolder "ArcGisMcpAddin.esriAddinX"
+            Copy-Item -LiteralPath $AddInPath -Destination $fallbackPkg -Force
+            Write-Ok "Add-In copied to fallback folder: $fallbackPkg"
+        }
         Write-Warn "Close and reopen ArcGIS Pro to load the Add-In."
     }
     else {

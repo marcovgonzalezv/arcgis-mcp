@@ -13,13 +13,20 @@ Elige un recorrido y sigue los pasos en orden.
 
 ## Camino rapido: distribucion por release (todos los usuarios)
 
-Si descargaste los artefactos del release (`ArcGisMcpAddin.esriAddinX`, el `arcgis_mcp_server-*.whl` y `setup.ps1`), coloca los tres archivos en la misma carpeta y ejecuta:
+Elige el release que corresponde a tu version de ArcGIS Pro:
+
+| Release | Binario precompilado del Add-In |
+| --- | --- |
+| `v0.7.0` | ArcGIS Pro 3.8.x |
+| `v0.6.0` | ArcGIS Pro 3.7 |
+
+Descarga `ArcGisMcpAddin.esriAddinX`, `arcgis_mcp_server-*.whl` y `setup.ps1` de ese release, coloca los tres archivos en la misma carpeta y ejecuta:
 
 ```powershell
-.\setup.ps1
+powershell -ExecutionPolicy Bypass -File .\setup.ps1
 ```
 
-`setup.ps1` localiza Python (en ArcGIS Pro, del sistema o Conda), crea un entorno virtual aislado, instala la wheel, registra el Add-In en ArcGIS Pro e imprime la configuracion lista para pegar en tu cliente MCP. No requiere toolchain de compilacion.
+`setup.ps1` localiza Python (en ArcGIS Pro, del sistema o Conda), crea un entorno virtual aislado, instala la wheel (requiere acceso a internet a PyPI para las dependencias), registra el Add-In en ArcGIS Pro e imprime la configuracion lista para pegar en tu cliente MCP. No requiere toolchain de compilacion.
 
 Al terminar: abre ArcGIS Pro 3.7 o 3.8, confirma la pestana **ArcGIS MCP** y reinicia tu cliente MCP. Los recorridos siguientes solo se necesitan cuando se compila desde el codigo fuente.
 

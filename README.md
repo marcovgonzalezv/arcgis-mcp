@@ -20,12 +20,19 @@ The server exposes operations for projects, maps, layers, selections, symbology,
 ## Requirements
 
 - Windows.
-- ArcGIS Pro 3.7 or 3.8 (tested with 3.7 and 3.8.1).
-- ArcGIS Pro SDK for .NET with the local ArcGIS Pro SDK assemblies installed.
-- .NET 10 SDK.
+- ArcGIS Pro 3.8.x for the `v0.7.0` prebuilt release (for ArcGIS Pro 3.7, use the `v0.6.0` prebuilt release or build `v0.7.0` from source).
+- ArcGIS Pro SDK for .NET with the local ArcGIS Pro SDK assemblies installed (only required when building from source).
+- .NET 10 SDK (only required when building from source).
 - Python 3.10 or higher.
 - Python packages from `python-server/requirements.txt`.
 - Development packages from `python-server/requirements-dev.txt` for testing and release validation.
+
+### Release compatibility
+
+| Release | Prebuilt Add-In target | Notes |
+| --- | --- | --- |
+| `v0.7.0` | ArcGIS Pro 3.8.x | `mcp 2.x` (`MCPServer`) + active-map layer resolution (`GpParameterResolver`). Compatible with 3.7 when built from source. |
+| `v0.6.0` | ArcGIS Pro 3.7 | Prebuilt binary compiled against ArcGIS Pro 3.7. |
 
 ---
 
@@ -147,14 +154,14 @@ Use the absolute path of the preferred Python executable if `python.exe` is not 
 
 ### End users (release distribution)
 
-1. Download `ArcGisMcpAddin.esriAddinX`, the `arcgis_mcp_server-*.whl` and `setup.ps1` from the latest release.
+1. Download `ArcGisMcpAddin.esriAddinX`, the `arcgis_mcp_server-*.whl`, and `setup.ps1` from the matching release (`v0.7.0` for ArcGIS Pro 3.8.x, or `v0.6.0` for ArcGIS Pro 3.7).
 2. Place the three files in the same folder and run:
 
 ```powershell
-.\setup.ps1
+powershell -ExecutionPolicy Bypass -File .\setup.ps1
 ```
 
-`setup.ps1` creates a dedicated virtual environment, installs the wheel, registers the Add-In in ArcGIS Pro, and prints the MCP client configuration. No terminal expertise or build toolchain required.
+`setup.ps1` creates a dedicated virtual environment, installs the wheel (requires internet access to PyPI for dependencies), registers the Add-In in ArcGIS Pro, and prints the MCP client configuration. No terminal expertise or build toolchain required.
 
 ### Developers (build from source)
 

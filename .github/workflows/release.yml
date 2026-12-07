@@ -1,7 +1,7 @@
 name: Release
 
 # Triggered when a version tag (v*) is pushed, or manually from the Actions tab.
-# All jobs run on the self-hosted Windows runner that has ArcGIS Pro 3.7 and the
+# All jobs run on the self-hosted Windows runner that has ArcGIS Pro 3.8 and the
 # .NET SDK installed, so every artifact (wheel + .esriAddinX) is built by CI.
 #
 # Runner label required: self-hosted, windows, arcgis-pro
@@ -201,7 +201,7 @@ jobs:
             ## arcgis-mcp ${{ github.ref_name }}
 
             ### Assets (all built by CI)
-            - `ArcGisMcpAddin.esriAddinX` — ArcGIS Pro Add-In (built on the self-hosted runner with ArcGIS Pro 3.7). Double-click or use Add-In Manager to install.
+            - `ArcGisMcpAddin.esriAddinX` — ArcGIS Pro Add-In (built on the self-hosted runner with ArcGIS Pro 3.8). Double-click or use Add-In Manager to install.
             - `arcgis_mcp_server-${{ steps.ver.outputs.version }}-py3-none-any.whl` — Python MCP server (`pip install <file>.whl` or via `setup.ps1`).
             - `arcgis_mcp_server-${{ steps.ver.outputs.version }}.tar.gz` — source distribution.
             - `setup.ps1` — end-user installer (locates Python, creates venv, installs wheel, registers Add-In).

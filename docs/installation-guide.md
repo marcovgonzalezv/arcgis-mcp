@@ -13,13 +13,20 @@ Choose one track and follow the steps in order.
 
 ## Quick path: release distribution (all users)
 
-If you downloaded the release artifacts (`ArcGisMcpAddin.esriAddinX`, the `arcgis_mcp_server-*.whl`, and `setup.ps1`), place the three files in the same folder and run:
+Choose the release that matches your ArcGIS Pro version:
+
+| Release | Prebuilt Add-In target |
+| --- | --- |
+| `v0.7.0` | ArcGIS Pro 3.8.x |
+| `v0.6.0` | ArcGIS Pro 3.7 |
+
+Download `ArcGisMcpAddin.esriAddinX`, `arcgis_mcp_server-*.whl`, and `setup.ps1` from that release, place the three files in the same folder, and run:
 
 ```powershell
-.\setup.ps1
+powershell -ExecutionPolicy Bypass -File .\setup.ps1
 ```
 
-`setup.ps1` locates Python (ArcGIS Pro, system, or Conda), creates an isolated virtual environment, installs the wheel, registers the Add-In in ArcGIS Pro, and prints the ready-to-paste MCP client configuration. No build toolchain required.
+`setup.ps1` locates Python (ArcGIS Pro, system, or Conda), creates an isolated virtual environment, installs the wheel (requires internet access to PyPI for dependencies), registers the Add-In in ArcGIS Pro, and prints the ready-to-paste MCP client configuration. No build toolchain required.
 
 After it finishes: open ArcGIS Pro 3.7 or 3.8, confirm the **ArcGIS MCP** tab, and restart your MCP client. The tracks below are only needed when building from source.
 
