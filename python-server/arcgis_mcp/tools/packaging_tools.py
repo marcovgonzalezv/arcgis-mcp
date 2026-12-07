@@ -6,7 +6,7 @@ consolidate projects, layers and maps into portable packages, plus extend the
 existing portal publishing tools with geocoding.
 """
 
-from mcp.server.fastmcp import Context
+from mcp.server.mcpserver import Context
 
 from .geoprocessing_tools import run_gp_tool
 

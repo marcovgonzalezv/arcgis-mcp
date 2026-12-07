@@ -5,7 +5,7 @@ Higher-level wrappers around the Analysis toolbox so the caller does not have to
 build raw parameter arrays. All delegate to :func:`run_gp_tool`.
 """
 
-from mcp.server.fastmcp import Context
+from mcp.server.mcpserver import Context
 
 from .geoprocessing_tools import run_gp_tool
 

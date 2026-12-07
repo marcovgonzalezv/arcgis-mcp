@@ -11,7 +11,7 @@ and ``GenerateOriginDestinationCostMatrix`` tools, which expose the nax solvers
 directly as GP tools.
 """
 
-from mcp.server.fastmcp import Context
+from mcp.server.mcpserver import Context
 
 from .geoprocessing_tools import run_gp_tool
 from .licensing import LicenseError, require_extension

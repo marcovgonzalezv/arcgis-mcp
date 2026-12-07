@@ -1,6 +1,6 @@
 # arcgis-mcp - MCP Server with Add-In for ArcGIS Pro
 
-`arcgis-mcp` integrates ArcGIS Pro 3.7 with Model Context Protocol (MCP) compatible clients. The project combines an ArcGIS Pro Add-In written in C#, which runs inside ArcGIS Pro, with a Python FastMCP server that exposes ArcGIS Pro operations as MCP tools through a local Windows Named Pipe.
+`arcgis-mcp` integrates ArcGIS Pro 3.7 with Model Context Protocol (MCP) compatible clients. The project combines an ArcGIS Pro Add-In written in C#, which runs inside ArcGIS Pro, with a Python MCP server built on `MCPServer` (mcp 2.x) that exposes ArcGIS Pro operations as MCP tools through a local Windows Named Pipe.
 
 The MCP includes 167 MCP tools, 71 Add-In commands, 2 MCP resources, and 2 prompt templates.
 
@@ -9,7 +9,7 @@ The MCP includes 167 MCP tools, 71 Add-In commands, 2 MCP resources, and 2 promp
 ## Overview
 
 - **ArcGIS Pro Add-In**: a C# add-in loaded by ArcGIS Pro. It invokes the ArcGIS Pro SDK inside the ArcGIS Pro process and exposes commands through `\\.\pipe\ArcGisMcpBridge`.
-- **Python MCP server**: a FastMCP server that registers the public tools, resources, and prompts. It communicates with the Add-In through the local Named Pipe client.
+- **Python MCP server**: an MCP server (mcp 2.x, `MCPServer`) that registers the public tools, resources, and prompts. It communicates with the Add-In through the local Named Pipe client.
 - **IPC layer**: local transport over a Named Pipe with length-prefixed JSON messages, structured responses, timeouts, retries, and explicit error metadata.
 - **Validation suite**: Python tests, linting, formatting, Add-In compilation, Git whitespace checks, and generated artifact scanning.
 
@@ -20,7 +20,7 @@ The server exposes operations for projects, maps, layers, selections, symbology,
 ## Requirements
 
 - Windows.
-- ArcGIS Pro 3.7.
+- ArcGIS Pro 3.7 (also tested and working with ArcGIS Pro 3.8.1).
 - ArcGIS Pro SDK for .NET with the local ArcGIS Pro SDK assemblies installed.
 - .NET 10 SDK.
 - Python 3.10 or higher.
@@ -96,7 +96,7 @@ The Python server registers the public MCP interface and delegates operations to
 
 Key server files:
 
-- `python-server/arcgis_mcp/server.py`: FastMCP entry point and public registration of tools, resources, and prompts.
+- `python-server/arcgis_mcp/server.py`: `MCPServer` entry point and public registration of tools, resources, and prompts.
 - `python-server/arcgis_mcp/pipe_client.py`: Windows Named Pipe client.
 - `python-server/arcgis_mcp/tools/`: MCP tool wrappers grouped by functional area.
 - `python-server/arcgis_mcp/resources/`: MCP resources with ArcPy and Add-In SDK references.

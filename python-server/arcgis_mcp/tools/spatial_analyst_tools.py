@@ -6,7 +6,7 @@ All wrappers require the ArcGIS Spatial Analyst extension and therefore call
 to the caller if the user does not hold the license.
 """
 
-from mcp.server.fastmcp import Context
+from mcp.server.mcpserver import Context
 
 from .geoprocessing_tools import run_gp_tool
 from .licensing import LicenseError, require_extension

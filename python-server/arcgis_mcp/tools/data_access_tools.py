@@ -6,7 +6,7 @@ BookmarkCommands so the caller can perform high-throughput inserts/updates and
 manage spatial bookmarks.
 """
 
-from mcp.server.fastmcp import Context
+from mcp.server.mcpserver import Context
 
 from ..pipe_client import ArcGisPipeClient
 

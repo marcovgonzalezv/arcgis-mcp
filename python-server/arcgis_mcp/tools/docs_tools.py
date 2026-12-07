@@ -2,7 +2,7 @@ import re
 import urllib.parse
 from pathlib import Path
 
-from mcp.server.fastmcp import Context
+from mcp.server.mcpserver import Context
 
 DOC_ROOTS = [
     Path(r"C:\Program Files\ArcGIS\Pro\bin"),

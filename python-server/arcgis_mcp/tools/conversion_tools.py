@@ -7,7 +7,7 @@ remember the exact ``run_gp_tool`` parameter order. Each wrapper delegates to
 :func:`run_gp_tool`, so no Add-In change is required.
 """
 
-from mcp.server.fastmcp import Context
+from mcp.server.mcpserver import Context
 
 from .geoprocessing_tools import run_gp_tool
 

@@ -1,9 +1,9 @@
-from mcp.server.fastmcp import Context, FastMCP
+from mcp.server.mcpserver import Context, MCPServer
 
 from . import prompts, resources, tools
 
-# Initialize FastMCP Server
-mcp = FastMCP("arcgis-mcp")
+# Initialize MCP Server
+mcp = MCPServer("arcgis-mcp")
 
 # =====================================================================
 # 0. IPC CORE AND PROJECT TOOLS

@@ -7,7 +7,7 @@ single-feature queries. They operate on the first selected feature of each
 named layer.
 """
 
-from mcp.server.fastmcp import Context
+from mcp.server.mcpserver import Context
 
 from ..pipe_client import ArcGisPipeClient
 
